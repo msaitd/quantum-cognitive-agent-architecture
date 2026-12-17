@@ -29,15 +29,17 @@ Run `python -m unittest -v test_qca` for the eight regression checks alone. Each
 
 The agreement residual is AB minus BA. A zero value is not a quantum witness. In the calibration task the target is the difference of agreement probabilities between two labelled channels **at a fixed order**. This equals the positive-channel order residual only for matched attenuation. Each row of transfer.csv is one paired replicate. For each of the twelve designs (including four matched-mean controls), compare cross minus ridge within a row and divide the sample standard deviation by the square root of the number of replicates for a Monte Carlo standard error. Positive gaps favour the cross-product restriction. With 12 pairs and 16 shots per sign, expect approximately +0.01668 for matched attenuation and −0.01958 for unequal attenuation. The exact parity decoder is classical. Neither benchmark demonstrates quantum advantage or validates a cognitive model in humans.
 
-## Revisions and scope
+## Classical control
 
-The [earlier two-script version](https://github.com/msaitd/quantum-cognitive-agent-architecture/tree/bd9e705f2f146bd5e42b2e573a406657b6f459d7) is preserved for comparison. In that version, separately clipping the two agreement cells could produce a sum above one. The current classical control instead builds a normalised four-cell table. Its residual distribution should not be compared as if it were the same baseline. The new policy and calibration experiments are separate from the original XOR example.
+The classical control builds a normalised four-cell table. Clipping the two agreement cells separately can produce a sum above one, so results from that approach are not directly comparable. The policy and calibration experiments are separate from the XOR example.
 
 ## Author and citation
 
 Mehmet Sait Dündar, Medical Imaging Techniques, Halil Bayraktar Health Services Vocational School, Erciyes University, Kayseri, Türkiye. [ORCID: 0000-0002-0336-4825](https://orcid.org/0000-0002-0336-4825).
 
-When citing the software, include the repository URL and the commit identifier used for the run. No external research funding was received.
+Repository: https://github.com/msaitd/quantum-cognitive-agent-architecture
+
+No external research funding was received.
 
 ## Licence
 
