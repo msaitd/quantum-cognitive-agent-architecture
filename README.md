@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python run_all.py
 ```
 
-Run `python -m unittest -v test_qca` for the six regression checks alone. Each full run replaces the generated files in the local, ignored `outputs/` folder. Random generators are NumPy default_rng with integer seeds. Small floating-point differences can occur across BLAS implementations. Arial is used if available.
+Run `python -m unittest -v test_qca` for the eight regression checks alone. Each full run replaces the generated files in the local, ignored `outputs/` folder. Random generators are NumPy default_rng with integer seeds. Small floating-point differences can occur across BLAS implementations. Arial is used if available.
 
 ## Modules
 
@@ -22,6 +22,10 @@ Run `python -m unittest -v test_qca` for the six regression checks alone. Each f
 - `test_qca.py` cross-checks derivatives, statevector evolution, both measurement orders, classical controls, gate behaviour, limits and calibration selection.
 
 ## Reading the results
+
+**Agreement checks (section 7.1).** The console reports three maximum absolute errors across 1,000 channels: one for each of the two opposite initial states and one for the average of their residuals. In `affine.csv`, `error_full` is the error for the first state and `error_paired` is the error for the average. The opposite-state error is `q_minus - skew + drift`. The console uses unrounded values, so the last digits can differ from calculations on the CSV.
+
+**Policy transfer (section 7.2).** Regret is `bayes - CZ` in `grid.csv`. The full grid contains 100 policies × 100 settings (mean regret about 1.19128e-5). The article reports the other console line: exclude only the 100 rows where `(alpha_deg, delta_deg, lambda) = (90, 30, 0)`. The remaining 9,900 rows have mean regret about 1.16143e-5 and maximum regret about 0.00084.
 
 The agreement residual is AB minus BA. A zero value is not a quantum witness. In the calibration task the target is the difference of agreement probabilities between two labelled channels **at a fixed order**. This equals the positive-channel order residual only for matched attenuation. Each row of transfer.csv is one paired replicate. For each of the twelve designs (including four matched-mean controls), compare cross minus ridge within a row and divide the sample standard deviation by the square root of the number of replicates for a Monte Carlo standard error. Positive gaps favour the cross-product restriction. With 12 pairs and 16 shots per sign, expect approximately +0.01668 for matched attenuation and −0.01958 for unequal attenuation. The exact parity decoder is classical. Neither benchmark demonstrates quantum advantage or validates a cognitive model in humans.
 

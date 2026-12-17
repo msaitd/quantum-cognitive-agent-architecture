@@ -3,6 +3,15 @@ import numpy as np
 from simulation_qq import write
 from vqc_demo import initial, policy, task, reward, fit, CZ, SIGNS
 
+TRAINING_POINT = (90, 30, 0)  # alpha (degrees), delta (degrees), lambda
+
+
+def grid_regret(rows):
+    """Return Bayes minus CZ reward on the full grid and on unseen settings."""
+    at_training_point = np.all(rows[:, :3] == TRAINING_POINT, axis=1)
+    regret = rows[:, 6] - rows[:, 7]
+    return regret, regret[~at_training_point]
+
 
 def step(theta,order,first,second,orientation=1,allow=(True,True),fallback=0):
     """One exact classical deployment step, returning a distribution and trace.
@@ -27,7 +36,7 @@ def step(theta,order,first,second,orientation=1,allow=(True,True),fallback=0):
 def population():
     # Order is a stored bit, disagreement is computed from a pair of readouts.
     # Training labels are available from the rewards of a binary decision.
-    mass,_,_ = task(90,30,0)
+    mass,_,_ = task(*TRAINING_POINT)
     theta,h = fit(initial(range(100)),mass,CZ)
     p = policy(theta,CZ)
     write("policy.csv","seed,step,reward",np.column_stack((
@@ -50,7 +59,11 @@ def population():
     rows = np.array(rows)
     write("grid.csv","alpha_deg,delta_deg,lambda,seed,b,k,bayes,CZ,parity,no_order,no_pair",rows)
     print("CZ train final", np.quantile(h[:,-1],[0,.1,.5,.9,1]))
-    print("CZ grid mean, max regret", np.mean(rows[:,6]-rows[:,7]),max(rows[:,6]-rows[:,7]))
+    full, held_out = grid_regret(rows)
+    for label, gaps in (("full grid, including training", full),
+                        ("non-training settings, section 7.2", held_out)):
+        print(f"CZ {label} (n={gaps.size}): "
+              f"mean regret={gaps.mean():.9g}, max regret={gaps.max():.9g}")
     return rows,p
 
 

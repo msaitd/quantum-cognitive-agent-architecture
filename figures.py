@@ -114,7 +114,8 @@ def charts():
             a.set(ylim=(.33,.81))
             a.axhline(.75,color=N,ls="--",lw=1,label="Bayes")
             a.axhline(.50,color=M,ls="-.",lw=1.2,label="One bit")
-            a.legend(frameon=False,loc="lower right",ncol=3,fontsize=7.6,columnspacing=.8,handlelength=1.3)
+            a.legend(frameon=False,loc="lower center",ncol=3,fontsize=8.5,
+                     columnspacing=.7,handlelength=1.25,handletextpad=.45)
         a.set_title(["(a) Deterministic XOR","(b) Hidden rotation"][j],loc="left",fontsize=9.5)
     finish(f,5)
     y=data("transfer")

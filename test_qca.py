@@ -1,11 +1,9 @@
 """Independent checks for the formulas, optimisation and deployment rule."""
 import unittest
 import numpy as np
-from simulation_qq import I,Y,SIGMA,projector_from_axis as state,joint,classical
+from simulation_qq import I,Y,SIGMA,projector_from_axis as state,joint,classical,affine_errors
 from vqc_demo import task,policy,initial,CX,CZ,reward,gradient
-from order_agent import axes,step,decoder_score
-
-
+from order_agent import axes,step,decoder_score,grid_regret
 
 
 
@@ -27,6 +25,23 @@ def matrix_score(theta,a,b,axis,orientation,etap,etam):
 
 
 class Check(unittest.TestCase):
+    def test_grid_regret(self):
+        # Exclude every training seed but retain points sharing two coordinates.
+        rows = np.array([[90,30,0,0,0,0,.75,.50],
+                         [90,30,0,1,0,0,.75,.625],
+                         [90,30,.5,0,0,0,.625,.625],
+                         [90,10,0,0,0,0,.55,.53],
+                         [30,30,0,0,0,0,.625,.615]])
+        full, held_out = grid_regret(rows)
+        np.testing.assert_allclose(full, [.25,.125,0,.02,.01])
+        np.testing.assert_allclose(held_out, [0,.02,.01])
+
+    def test_antipodal_errors(self):
+        # q(r) = skew + drift and q(-r) = skew - drift.
+        rows = np.array([[.375,.125,.25,.125,0.,0.],
+                         [.375,.25,.25,.125,0.,.0625]])
+        np.testing.assert_allclose(affine_errors(rows), [[0.,0.,0.],[0.,.125,.0625]])
+
     def test_matrix(self):
         rng=np.random.default_rng(103)
         for t in initial(range(12)):

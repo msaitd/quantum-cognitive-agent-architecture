@@ -120,11 +120,18 @@ def affine_check(n=1000, seed=20261217):
         plus,minus = residual(r),residual(-r)
         rows.append((plus,minus,skew,drift,plus-skew-drift,(plus+minus)/2-skew))
     rows = np.array(rows)
-    np.testing.assert_allclose(rows[:,-2:],0,atol=2e-13)
+    np.testing.assert_allclose(affine_errors(rows),0,atol=2e-13)
     write("affine.csv","q_plus,q_minus,skew,drift,error_full,error_paired",rows)
     return rows
 
 
+def affine_errors(rows):
+    """Direct minus predicted residual for r, -r (eq. 26) and their mean (eq. 27)."""
+    reverse = rows[:,1] - rows[:,2] + rows[:,3]
+    return np.column_stack((rows[:,4], reverse, rows[:,5]))
+
+
 if __name__ == "__main__":
     print("Maximum |q|:",abs(controls()[:,0]).max())
-    print("Maximum affine errors:",abs(affine_check()[:,-2:]).max(axis=0))
+    print("Maximum absolute affine errors [q(r), q(-r), antipodal mean]:",
+          abs(affine_errors(affine_check())).max(axis=0))
