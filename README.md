@@ -1,99 +1,40 @@
-# A Quantum Cognitive Agent Architecture — reproducible proofs-of-concept
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+# Quantum cognitive agent architecture
 
-Reproducible code for the two small, fully **classically simulable** computational proofs-of-concept
-reported in *Toward a Quantum Cognitive Agent Architecture: From Quantum-Like Cognition to Hybrid
-Quantum-Classical AI and Quantum-Native Cognitive Agents* — (i) a decision-layer **question-order (QQ)
-equality** test and (ii) a few-qubit **variational quantum-circuit (VQC) policy** trained by the exact
-parameter-shift gradient on a non-separable contextual-bandit task. Both run on a laptop with NumPy
-alone; no quantum hardware, SDK, or external data is required.
+Code for the synthetic demonstrations in *Toward a Quantum Cognitive Agent Architecture: From Quantum-Like Cognition to Hybrid Quantum-Classical AI and Quantum-Native Cognitive Agents*, by Mehmet Sait Dündar.
 
-> **Central claim.** A single quantum-information vocabulary — density operators, POVMs, completely
-> positive trace-preserving maps, and parametrized quantum policies — can unify three largely
-> disconnected literatures (quantum-like cognition, hybrid quantum-classical machine learning, and
-> speculative quantum-mind proposals) into one epistemically disciplined, nine-layer reference
-> architecture. The two proofs-of-concept **ground** the proposal rather than inflate it: the quantum
-> decision layer reproduces the parameter-free QQ-equality to machine precision where a generic
-> classical order model does not; and a two-qubit VQC policy learns a non-linearly-separable task. The
-> framework makes **no** claim that the brain is a quantum computer, that quantum AI yields
-> consciousness, or that it confers a general computational advantage.
+## Reproduce
 
----
+Tested with CPython 3.14.11 on Windows, NumPy 2.4.4 and Matplotlib 3.11.0. No quantum SDK, device, private dataset, login or online service is needed to run the experiments. In a clean environment:
 
-## ⚠️ Scope and claims (read first)
-**This repository contains code only — two self-contained classical simulations.** It is a
-*proof-of-integration*, not a demonstration of quantum advantage. Specifically, the code shows that:
-- the quantum decision layer satisfies the **QQ-equality** (q = 0) to machine precision, a
-  parameter-free signature that a generic classical order-effect model violates; and
-- a small **VQC policy** can be trained end-to-end by the analytic parameter-shift gradient on a task
-  that is not linearly separable.
-
-It does **not** show, and the accompanying manuscript does not claim, that the brain is a quantum
-computer, that any of this yields consciousness, or that the architecture confers a general
-computational speed-up. Speculative (Level-3, quantum-native) components of the architecture are
-explicitly labelled as such in the paper and are **not** part of this code.
-
----
-
-## Repository structure
-```
-simulation_qq.py   Decision-layer proof-of-concept (Python): tests the question-order (QQ)
-                   equality of a quantum measurement model against a generic classical
-                   order-effect model over random instances; writes fig_qq.{png,pdf}.
-vqc_demo.py        Hybrid proof-of-concept (Python, Level 2 / layer L5): a two-qubit variational
-                   quantum-circuit policy trained by the exact parameter-shift policy gradient on a
-                   non-separable (XOR) contextual-bandit task; writes fig_vqc.{png,pdf}.
-figures/           Generated figures (300 dpi PNG + vector PDF/EPS).
-requirements.txt   Python dependencies.
+```console
+python -m pip install -r requirements.txt
+python run_all.py
 ```
 
-## Installation
-```bash
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-Python 3.10+. The simulations use only NumPy; Matplotlib renders the figures. No quantum SDK or GPU is
-required — every result is an exact classical statevector computation.
+Run `python -m unittest -v test_qca` for the six regression checks alone. Each full run replaces the generated files in the local, ignored `outputs/` folder. Random generators are NumPy default_rng with integer seeds. Small floating-point differences can occur across BLAS implementations. Arial is used if available.
 
-## Reproducing the results
-Run each script from the repository root:
-```bash
-python simulation_qq.py     # decision-layer QQ-equality test  → fig_qq
-python vqc_demo.py          # VQC contextual-bandit policy      → fig_vqc
-```
-Both scripts are **deterministic** (fixed random seeds). Expected output:
-- **QQ-equality** — the quantum decision layer yields max|q| ≈ 8×10⁻¹⁶ (machine precision), whereas the
-  generic classical order model yields a broad distribution with std(q) ≈ 0.28 and |q| > 0.05 in ~84%
-  of random instances.
-- **VQC policy** — expected reward rises from ~0.41 to the optimal 1.00 within the training budget.
+## Modules
 
-## Reproducibility controls (design summary)
-- **Fixed seeds** — both experiments are fully deterministic and reproducible run-to-run.
-- **Exact classical simulation** — statevector arithmetic; no sampling or hardware noise model, so
-  results are hardware-independent.
-- **Parameter-free comparison** — the QQ-equality prediction has *no* free parameters; the classical
-  baseline is a generic order-effect model, not a tuned strawman.
-- **Analytic gradients** — the VQC is optimised with the exact parameter-shift rule, not finite
-  differences.
-- **Bounded claims** — the code demonstrates a falsifiable signature and trainable integration, never a
-  quantum speed-up.
+- `simulation_qq.py` checks the binary projective QQ identity against shared and independent classical copying (5,000 draws, seed 20260625). It also compares matrix and affine descriptions of 1,000 channels (seed 20261217).
+- `vqc_demo.py` simulates an eight-parameter policy on XOR with CX, CZ and no two-qubit gate. States are indexed by two bits, most significant first. Output 0 is read on the first qubit. Seed 3 with CX starts near 0.40956. CX already represents parity at zero angles.
+- `order_agent.py` trains on one hidden-rotation task, transfers a frozen CZ policy to 100 settings including training, then compares calibrated models on new axes. Seeds 0–99 initialise policies. Seeds 81400–81499 determine calibration and test axes and binomial noise. Each test pair is evaluated in both orders. Reward is exact conditional accuracy, not a sampled test proportion. Gate tests are separate from the reported pass-through policy.
+- `figures.py` reads the generated CSV files and makes figures 1–7 locally. Run this last.
+- `test_qca.py` cross-checks derivatives, statevector evolution, both measurement orders, classical controls, gate behaviour, limits and calibration selection.
 
-## Citation
-> Dündar, M. S. (2026). *Toward a Quantum Cognitive Agent Architecture: From Quantum-Like Cognition to
-> Hybrid Quantum-Classical AI and Quantum-Native Cognitive Agents.* Manuscript under review.
+## Reading the results
 
-*(Will be updated with DOI/journal once available.)*
+The agreement residual is AB minus BA. A zero value is not a quantum witness. In the calibration task the target is the difference of agreement probabilities between two labelled channels **at a fixed order**. This equals the positive-channel order residual only for matched attenuation. Each row of transfer.csv is one paired replicate. For each of the twelve designs (including four matched-mean controls), compare cross minus ridge within a row and divide the sample standard deviation by the square root of the number of replicates for a Monte Carlo standard error. Positive gaps favour the cross-product restriction. With 12 pairs and 16 shots per sign, expect approximately +0.01668 for matched attenuation and −0.01958 for unequal attenuation. The exact parity decoder is classical. Neither benchmark demonstrates quantum advantage or validates a cognitive model in humans.
 
-## License
-Code is released under the [MIT License](LICENSE). This license covers **the code only**.
+## Revisions and scope
 
-## Author
-**Mehmet Sait Dündar**, Medical Imaging Techniques, Halil Bayraktar Health Services Vocational School,
-Erciyes University, Kayseri, Türkiye.
-ORCID: [0000-0002-0336-4825](https://orcid.org/0000-0002-0336-4825).
+The [earlier two-script version](https://github.com/msaitd/quantum-cognitive-agent-architecture/tree/bd9e705f2f146bd5e42b2e573a406657b6f459d7) is preserved for comparison. In that version, separately clipping the two agreement cells could produce a sum above one. The current classical control instead builds a normalised four-cell table. Its residual distribution should not be compared as if it were the same baseline. The new policy and calibration experiments are separate from the original XOR example.
 
-## Acknowledgement
-No funding was received for this work. The proofs-of-concept rely only on open-source scientific Python
-(NumPy, Matplotlib) and are fully classically simulable; no quantum hardware or proprietary data was
-used.
+## Author and citation
+
+Mehmet Sait Dündar, Medical Imaging Techniques, Halil Bayraktar Health Services Vocational School, Erciyes University, Kayseri, Türkiye. [ORCID: 0000-0002-0336-4825](https://orcid.org/0000-0002-0336-4825).
+
+When citing the software, include the repository URL and the commit identifier used for the run. No external research funding was received.
+
+## Licence
+
+The [MIT licence](LICENSE) covers the code. This repository contains only source files and project documentation. Simulation outputs, figures, the manuscript and submission files are not included.
